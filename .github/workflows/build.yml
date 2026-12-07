@@ -1,0 +1,57 @@
+name: Build and validate plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '9.0.x'
+      - name: Restore dependencies
+        run: dotnet restore Jellyfin.Plugin.TelegramNotifier.sln
+      - name: Build with analyzers
+        run: dotnet build Jellyfin.Plugin.TelegramNotifier.sln --configuration Release --no-restore
+      - name: Publish plugin
+        run: dotnet publish Jellyfin.Plugin.TelegramNotifier/Jellyfin.Plugin.TelegramNotifier.csproj --configuration Release --no-build --output artifacts/plugin
+      - name: Validate output and manifests
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          project = ET.parse('Jellyfin.Plugin.TelegramNotifier/Jellyfin.Plugin.TelegramNotifier.csproj')
+          version = project.findtext('.//AssemblyVersion')
+          assert version, 'Missing AssemblyVersion'
+          for name in ('manifest.json', 'manifest_unstable.json'):
+              data = json.loads(Path(name).read_text(encoding='utf-8-sig'))
+              assert isinstance(data, list) and data, f'Invalid manifest: {name}'
+              assert any(entry.get('version') == version for plugin in data for entry in plugin.get('versions', [])), f'{name} missing {version}'
+          dll = Path('artifacts/plugin/Jellyfin.Plugin.TelegramNotifier.dll')
+          assert dll.is_file() and dll.stat().st_size > 0, 'Plugin DLL missing or empty'
+          assert dll.read_bytes()[:2] == b'MZ', 'Not a valid PE assembly header'
+          print(f'Validated plugin {version}: {dll.stat().st_size} bytes; both manifests contain the version')
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: TelegramNotifier-${{ github.sha }}
+          path: artifacts/plugin/
+          if-no-files-found: error
+          retention-days: 14
