@@ -1,232 +1,766 @@
-<div id="TelegramNotifierConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
-    data-require="emby-input,emby-button,emby-select,emby-checkbox" data-controller="__plugin/Telegram Notifier.js">
-    <div data-role="content">
-        <div class="content-primary">
-            <form id="TelegramNotifierConfigForm">
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label">
-                        <input id="EnablePlugin" name="EnablePluginCheckBox" type="checkbox" is="emby-checkbox" />
-                        <span>Enable Plugin</span>
-                    </label>
-                </div>
-                <div class="label">
-                    You can find a guide in the "Use the plugin" section of the README file of the project. A
-                    troubleshooting guide is also available.
-                    <a is="emby-linkbutton" rel="noopener noreferrer"
-                        class="raised button-alt headerHelpButton emby-button" target="_blank"
-                        href="https://github.com/RomainPierre7/jellyfin-plugin-TelegramNotifier"> README (GitHub) </a>
-                </div>
-                <br>
-                <div class="label">
-                    If you find value in this project, consider giving it a star ⭐ on GitHub. This helps others to
-                    discover the project too!
-                </div>
-                <div class="label">
-                    You can also support me here! <a is="emby-linkbutton" rel="noopener noreferrer"
-                        class="raised button-alt headerHelpButton emby-button" target="_blank"
-                        href="https://ko-fi.com/B0B8112Y0Y"> Support me </a>
-                </div>
-                <div class="sectionTitleContainer flex align-items-center">
-                    <h2>Configuration</h2>
-                </div>
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ServerUrl">Server URL</label>
-                    <input id="ServerUrl" name="ServerUrl" type="text" is="emby-input" />
-                    <div class="fieldDescription">Insert the url of the jellyfin server (ex: localhost:8096,
-                        192.168.1.2:8096, jellyfin.myDomain.com, ...) </div>
-                    <div class="fieldDescription">Warning: Do not include http/https. This parameter is only used to
-                        find image metadata. If a notification type doesn't work, you can check the
-                        logs to see if the image URL is correct.</div>
-                </div>
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ServerDisplayUrl">Server Display URL
-                        (Optional)</label>
-                    <input id="ServerDisplayUrl" name="ServerDisplayUrl" type="text" is="emby-input" />
-                    <div class="fieldDescription">Insert an alternative server URL to display in notifications (ex:
-                        https://jellyfin.myDomain.com,
-                        https://my-jellyfin.local:8096, ...). If set, this will be used in {server.Url} placeholders
-                        instead of the Server URL above.
-                        You may include the http/https protocol; if omitted, http:// will be automatically added. This
-                        is useful if your server is behind a reverse proxy.
-                    </div>
-                </div>
-                <div class="inputContainer">
-                    <div class="selectContainer">
-                        <label class="selectLabel" for="userToConfigure">User to configure</label>
-                        <select id="userToConfigure" name="userToConfigure" class="emby-select-withcolor emby-select">
-                        </select>
-                        <div class="fieldDescription">Select the user you want to configure.</div>
-                    </div>
-                </div>
-                <div class="sectionTitleContainer flex align-items-center">
-                    <h3>---------- Proxy ----------</h3>
-                </div>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label">
-                        <input id="ProxyEnabled" name="ProxyEnabled" type="checkbox" is="emby-checkbox" />
-                        <span>Enable Proxy</span>
-                    </label>
-                    <div class="fieldDescription">
-                        Enable HTTP proxy support for Telegram API requests and image downloads.
-                    </div>
-                </div>
+<div
+  id="TelegramNotifierConfigPage"
+  data-role="page"
+  class="page type-interior pluginConfigurationPage"
+  data-require="emby-input,emby-button,emby-select,emby-checkbox"
+  data-controller="__plugin/Telegram Notifier.js"
+>
+  <style>
+    #TelegramNotifierConfigPage .tn-language-control {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #TelegramNotifierConfigPage .tn-language-control select {
+      width: auto;
+      min-width: 110px;
+    }
 
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ProxyHost">Proxy Host</label>
-                    <input id="ProxyHost" name="ProxyHost" type="text" is="emby-input" />
-                    <div class="fieldDescription">
-                        The hostname or IP address of the HTTP proxy server (for example: proxy.example.com or
-                        127.0.0.1).
-                    </div>
-                </div>
-
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ProxyPort">Proxy Port</label>
-                    <input id="ProxyPort" name="ProxyPort" type="number" is="emby-input" />
-                    <div class="fieldDescription">
-                        The port number of the proxy server (for example: 8080).
-                    </div>
-                </div>
-
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ProxyUsername">Proxy Username</label>
-                    <input id="ProxyUsername" name="ProxyUsername" type="text" is="emby-input" />
-                    <div class="fieldDescription">
-                        Optional username if your proxy requires authentication.
-                    </div>
-                </div>
-
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ProxyPassword">Proxy Password</label>
-                    <input id="ProxyPassword" name="ProxyPassword" type="password" is="emby-input" />
-                    <div class="fieldDescription">
-                        Optional password if your proxy requires authentication.
-                    </div>
-                </div>
-
-                <div class="fieldDescription">
-                    This proxy configuration supports HTTP/HTTPS proxies only.
-                    If you need to use a SOCKS5 proxy (for example: socks5://127.0.0.1:9050),
-                    you must use a SOCKS5 to HTTP proxy converter such as Privoxy and configure the HTTP proxy address
-                    here.
-                </div>
-                <div class="sectionTitleContainer flex align-items-center">
-                    <h3>---------- Telegram Bot Configuration ----------</h3>
-                </div>
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="BotToken">Bot token</label>
-                    <input id="BotToken" name="BotToken" type="text" is="emby-input" />
-                    <div class="fieldDescription">Insert the telegram bot token here. </div>
-                </div>
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ChatId">Chat ID</label>
-                    <input id="ChatId" name="ChatId" type="text" is="emby-input" />
-                    <div class="fieldDescription"> Insert the telegram chat id here. </div>
-                </div>
-                <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ThreadId">Thread ID</label>
-                    <input id="ThreadId" name="ThreadId" type="text" is="emby-input" />
-                    <div class="fieldDescription"> Insert the thread id if you use a group using topics/threads.
-                        Otherwise let it blank. </div>
-                </div>
-                <div>
-                    <button id="testButton" is="emby-button" class="raised button block emby-button">
-                        <span>Test bot configuration</span>
-                    </button>
-                </div>
-                <div class="sectionTitleContainer flex align-items-center">
-                    <h3>---------- Notification Configuration ---------- |Save at the end ↓|</h3>
-                </div>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label">
-                        <input id="EnableUser" name="EnableUserCheckBox" type="checkbox" is="emby-checkbox" />
-                        <span>Enable notifications for this user</span>
-                    </label>
-                </div>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label">
-                        <input id="SilentNotification" name="SilentNotificationCheckBox" type="checkbox"
-                            is="emby-checkbox" />
-                        <span>Silent notifications for this user</span>
-                    </label>
-                </div>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label">
-                        <input id="DoNotMentionOwnActivities" name="DoNotMentionOwnActivitiesCheckBox" type="checkbox"
-                            is="emby-checkbox" />
-                        <span>Do not notify user's own activities</span>
-                    </label>
-                </div>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label">
-                        <input id="KeepSerieImage" name="KeepSerieImageCheckBox" type="checkbox" is="emby-checkbox" />
-                        <span>Keep series image instead of episode image for episode notifications</span>
-                    </label>
-                </div>
-                <template id="template-notification-type">
-                    <label class="checkboxContainer" style="margin-bottom: 0;">
-                        <input is="emby-checkbox" type="checkbox" data-name="notificationTypeValue" />
-                        <span data-name="notificationTypeName"></span>
-                    </label>
-                    <div>
-                        <button class="edit-template-button raised" is="emby-button"
-                            style="top: 0; margin-bottom: 2em; cursor: pointer;">
-                            <span>Edit template</span>
-                        </button>
-                        <button class="reset-template-button raised" style="display: none;" is="emby-button">
-                            <span>Reset template</span>
-                        </button>
-                        <textarea data-name="txtTemplate"
-                            style="width: 100%; height: 150px; display: none; margin-bottom: 2em;"></textarea>
-                    </div>
-                </template>
-                <template id="template-notification-type-without-textarea">
-                    <label class="checkboxContainer">
-                        <input is="emby-checkbox" type="checkbox" data-name="notificationTypeValue" />
-                        <span data-name="notificationTypeName"></span>
-                    </label>
-                </template>
-                <template id="template-notification-subtype">
-                    <label class="checkboxContainer" style="margin-left: 4em; margin-bottom: 0;">
-                        <input is="emby-checkbox" type="checkbox" data-name="notificationSubtypeValue" />
-                        <span data-name="notificationSubtypeName"></span>
-                    </label>
-                    <div>
-                        <button class="edit-template-button raised" is="emby-button"
-                            style="top: 0; margin-left: 4em; margin-bottom: 2em; cursor: pointer;">
-                            <span>Edit template</span>
-                        </button>
-                        <button class="reset-template-button raised" style="display: none; margin-left: 4em;"
-                            is="emby-button">
-                            <span>Reset template</span>
-                        </button>
-                        <textarea data-name="txtTemplate"
-                            style="width: calc(100% - 4em); height: 150px; display: none; margin-left: 4em; margin-bottom: 2em;"></textarea>
-                    </div>
-                </template>
-                <div>
-                    <div class="sectionTitleContainer flex align-items-center">
-                        <h4>Notification Types</h4>
-                        <a is="emby-linkbutton" rel="noopener noreferrer"
-                            class="raised button-alt headerHelpButton emby-button" target="_blank"
-                            href="https://github.com/RomainPierre7/jellyfin-plugin-TelegramNotifier/blob/main/docs/DefaultMessages.md">
-                            Default message guide </a>
-                    </div>
-                    <div class="label" style="margin-bottom: 2em; margin-top: 1em;">
-                        You can edit messages (personalization, translation, etc.). The important thing is that if you
-                        want to use dynamic data, you must respect the {} placeholders in your personalized message.
-                        To help you, you'll find some examples in the guide above ("Default message guide"):
-                    </div>
-                    <div data-name="notificationTypeContainer">
-                    </div>
-                </div>
-                <div>
-                    <button id="saveButton" is="emby-button" type="submit" class="raised block emby-button">
-                        <span>Save</span>
-                    </button>
-                </div>
+    #TelegramNotifierConfigPage .tn-shell {
+      max-width: 1100px;
+      margin-inline: auto;
+    }
+    #TelegramNotifierConfigPage .tn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    #TelegramNotifierConfigPage .tn-header h2 {
+      margin: 0;
+    }
+    #TelegramNotifierConfigPage .tn-description {
+      opacity: 0.75;
+      line-height: 1.6;
+      margin: 8px 0 0;
+    }
+    #TelegramNotifierConfigPage .tn-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 24px;
+      padding: 20px 0;
+      border-block: 1px solid rgba(128, 128, 128, 0.3);
+    }
+    #TelegramNotifierConfigPage .tn-toolbar .inputContainer,
+    #TelegramNotifierConfigPage .tn-toolbar .checkboxContainer {
+      margin: 0;
+    }
+    #TelegramNotifierConfigPage .tn-tabs {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 16px 0;
+      margin-bottom: 12px;
+    }
+    #TelegramNotifierConfigPage .tn-tab {
+      position: relative;
+      flex: none;
+      border: 0;
+      border-radius: 4px;
+      padding: 12px 18px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    #TelegramNotifierConfigPage .tn-tab[aria-selected="true"] {
+      color: #00a4dc;
+      background: rgba(0, 164, 220, 0.1);
+    }
+    #TelegramNotifierConfigPage .tn-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 12px 0;
+      border-bottom: 3px solid currentColor;
+    }
+    #TelegramNotifierConfigPage .tn-tab:focus-visible {
+      outline: 2px solid #00a4dc;
+      outline-offset: -2px;
+    }
+    #TelegramNotifierConfigPage [role="tabpanel"][hidden] {
+      display: none;
+    }
+    #TelegramNotifierConfigPage .tn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    #TelegramNotifierConfigPage .tn-section {
+      min-width: 0;
+      padding: 24px;
+      border: 1px solid rgba(128, 128, 128, 0.3);
+      border-radius: 10px;
+    }
+    #TelegramNotifierConfigPage .tn-section h3 {
+      margin: 0 0 18px;
+      font-size: 1.15em;
+    }
+    #TelegramNotifierConfigPage .tn-section p {
+      line-height: 1.6;
+    }
+    #TelegramNotifierConfigPage .tn-section .inputContainer:last-child {
+      margin-bottom: 0;
+    }
+    #TelegramNotifierConfigPage .tn-section input:not([type="checkbox"]),
+    #TelegramNotifierConfigPage .tn-section select,
+    #TelegramNotifierConfigPage textarea {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #TelegramNotifierConfigPage .tn-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 24px;
+      padding: 20px 0;
+      border-top: 1px solid rgba(128, 128, 128, 0.3);
+    }
+    #TelegramNotifierConfigPage .tn-actions button {
+      min-width: 160px;
+    }
+    #TelegramNotifierConfigPage .tn-muted {
+      opacity: 0.75;
+      font-size: 0.9em;
+    }
+    #TelegramNotifierConfigPage .tn-notification-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    #TelegramNotifierConfigPage .tn-event {
+      padding-block: 14px;
+      border-top: 1px solid rgba(128, 128, 128, 0.2);
+    }
+    #TelegramNotifierConfigPage .tn-subtypes {
+      padding-inline-start: 20px;
+      border-inline-start: 2px solid rgba(128, 128, 128, 0.25);
+      margin-inline-start: 8px;
+    }
+    #TelegramNotifierConfigPage .tn-template-tools {
+      margin-block: 8px 16px;
+    }
+    #TelegramNotifierConfigPage .tn-template-tools button {
+      margin: 0 8px 8px 0;
+      cursor: pointer;
+    }
+    #TelegramNotifierConfigPage textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      font: inherit;
+    }
+    @media (max-width: 760px) {
+      #TelegramNotifierConfigPage .tn-grid,
+      #TelegramNotifierConfigPage .tn-notification-grid,
+      #TelegramNotifierConfigPage .tn-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #TelegramNotifierConfigPage .tn-section {
+        padding: 18px;
+      }
+      #TelegramNotifierConfigPage .tn-tab {
+        padding: 12px;
+      }
+      #TelegramNotifierConfigPage .tn-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+  <div data-role="content">
+    <div class="content-primary tn-shell">
+      <form id="TelegramNotifierConfigForm">
+        <header class="tn-header">
+          <div>
+            <h2 data-i18n="Telegram Notifier">Telegram Notifier</h2>
+            <p
+              class="tn-description"
+              data-i18n="Connection, delivery and event rules — organized by function."
+            >
+              Connection, delivery and event rules — organized by function.
+            </p>
+          </div>
+          <a
+            href="https://github.com/jiemo9527/jellyfin-plugin-TelegramNotifier"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="Setup guide ↗"
+            >Setup guide ↗</a
+          >
+          <div class="tn-language-control">
+            <label for="tn-language">中文 / English</label>
+            <select id="tn-language" class="emby-select-withcolor emby-select">
+              <option value="zh-CN" lang="zh-CN">中文</option>
+              <option value="en" lang="en">English</option>
+            </select>
+          </div>
+        </header>
+        <div class="tn-toolbar">
+          <div class="inputContainer">
+            <div class="selectContainer">
+              <label
+                class="selectLabel"
+                for="userToConfigure"
+                data-i18n="User to configure"
+                >User to configure</label
+              >
+              <select
+                id="userToConfigure"
+                name="userToConfigure"
+                class="emby-select-withcolor emby-select"
+              ></select>
+              <div
+                class="fieldDescription"
+                data-i18n="Select the user you want to configure."
+              >
+                Select the user you want to configure.
+              </div>
+            </div>
+          </div>
+          <div class="checkboxContainer checkboxContainer-withDescription">
+            <label class="emby-checkbox-label">
+              <input
+                id="EnablePlugin"
+                name="EnablePluginCheckBox"
+                type="checkbox"
+                is="emby-checkbox"
+              />
+              <span data-i18n="Enable Plugin">Enable Plugin</span>
+            </label>
+          </div>
         </div>
-        </form>
+        <div class="tn-tabs" role="tablist" aria-label="Configuration sections">
+          <button
+            type="button"
+            class="tn-tab"
+            role="tab"
+            id="tn-tab-general"
+            data-panel="general"
+            aria-selected="true"
+            tabindex="0"
+            data-i18n="General"
+          >
+            General</button
+          ><button
+            type="button"
+            class="tn-tab"
+            role="tab"
+            id="tn-tab-proxy"
+            data-panel="proxy"
+            aria-selected="false"
+            tabindex="-1"
+            data-i18n="Proxy"
+          >
+            Proxy</button
+          ><button
+            type="button"
+            class="tn-tab"
+            role="tab"
+            id="tn-tab-telegram"
+            data-panel="telegram"
+            aria-selected="false"
+            tabindex="-1"
+            data-i18n="Telegram"
+          >
+            Telegram</button
+          ><button
+            type="button"
+            class="tn-tab"
+            role="tab"
+            id="tn-tab-notifications"
+            data-panel="notifications"
+            aria-selected="false"
+            tabindex="-1"
+            data-i18n="Notifications"
+          >
+            Notifications
+          </button>
+        </div>
+        <section
+          role="tabpanel"
+          id="tn-panel-general"
+          aria-labelledby="tn-tab-general"
+        >
+          <div class="tn-grid">
+            <section class="tn-section">
+              <h3 data-i18n="Server connection">Server connection</h3>
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ServerUrl"
+                  data-i18n="Server URL"
+                  >Server URL</label
+                >
+                <input
+                  id="ServerUrl"
+                  name="ServerUrl"
+                  type="text"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="Insert the url of the jellyfin server (ex: localhost:8096, 192.168.1.2:8096, jellyfin.myDomain.com, ...)"
+                >
+                  Insert the url of the jellyfin server (ex: localhost:8096,
+                  192.168.1.2:8096, jellyfin.myDomain.com, ...)
+                </div>
+                <div
+                  class="fieldDescription"
+                  data-i18n="Warning: Do not include http/https. This parameter is only used to find image metadata. If a notification type doesn't work, you can check the logs to see if the image URL is correct."
+                >
+                  Warning: Do not include http/https. This parameter is only
+                  used to find image metadata. If a notification type doesn't
+                  work, you can check the logs to see if the image URL is
+                  correct.
+                </div>
+              </div>
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ServerDisplayUrl"
+                  data-i18n="Server Display URL (Optional)"
+                  >Server Display URL (Optional)</label
+                >
+                <input
+                  id="ServerDisplayUrl"
+                  name="ServerDisplayUrl"
+                  type="text"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="Insert an alternative server URL to display in notifications (ex: https://jellyfin.myDomain.com, https://my-jellyfin.local:8096, ...). If set, this will be used in {server.Url} placeholders instead of the Server URL above. You may include the http/https protocol; if omitted, http:// will be automatically added. This is useful if your server is behind a reverse proxy."
+                >
+                  Insert an alternative server URL to display in notifications
+                  (ex: https://jellyfin.myDomain.com,
+                  https://my-jellyfin.local:8096, ...). If set, this will be
+                  used in {server.Url} placeholders instead of the Server URL
+                  above. You may include the http/https protocol; if omitted,
+                  http:// will be automatically added. This is useful if your
+                  server is behind a reverse proxy.
+                </div>
+              </div>
+            </section>
+            <section class="tn-section">
+              <h3 data-i18n="Configuration scope">Configuration scope</h3>
+              <p data-i18n="Server URLs and proxy settings apply to all users.">
+                Server URLs and proxy settings apply to all users.
+              </p>
+              <p
+                data-i18n="Bot credentials and notification preferences apply only to the selected user above."
+              >
+                Bot credentials and notification preferences apply only to the
+                selected user above.
+              </p>
+              <p
+                data-i18n="Switch sections freely: changes stay on this page until you save. Save before changing the selected user."
+              >
+                Switch sections freely: changes stay on this page until you
+                save. Save before changing the selected user.
+              </p>
+            </section>
+          </div>
+        </section>
+        <section
+          role="tabpanel"
+          id="tn-panel-proxy"
+          aria-labelledby="tn-tab-proxy"
+          hidden
+        >
+          <div class="tn-grid">
+            <section class="tn-section">
+              <h3 data-i18n="Proxy connection">Proxy connection</h3>
+              <div class="checkboxContainer checkboxContainer-withDescription">
+                <label class="emby-checkbox-label">
+                  <input
+                    id="ProxyEnabled"
+                    name="ProxyEnabled"
+                    type="checkbox"
+                    is="emby-checkbox"
+                  />
+                  <span data-i18n="Enable Proxy">Enable Proxy</span>
+                </label>
+                <div
+                  class="fieldDescription"
+                  data-i18n="Enable HTTP proxy support for Telegram API requests and image downloads."
+                >
+                  Enable HTTP proxy support for Telegram API requests and image
+                  downloads.
+                </div>
+              </div>
+
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ProxyHost"
+                  data-i18n="Proxy Host"
+                  >Proxy Host</label
+                >
+                <input
+                  id="ProxyHost"
+                  name="ProxyHost"
+                  type="text"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="The hostname or IP address of the HTTP proxy server (for example: proxy.example.com or 127.0.0.1)."
+                >
+                  The hostname or IP address of the HTTP proxy server (for
+                  example: proxy.example.com or 127.0.0.1).
+                </div>
+              </div>
+
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ProxyPort"
+                  data-i18n="Proxy Port"
+                  >Proxy Port</label
+                >
+                <input
+                  id="ProxyPort"
+                  name="ProxyPort"
+                  type="number"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="The port number of the proxy server (for example: 8080)."
+                >
+                  The port number of the proxy server (for example: 8080).
+                </div>
+              </div>
+            </section>
+            <section class="tn-section">
+              <h3 data-i18n="Authentication &amp; compatibility">
+                Authentication & compatibility
+              </h3>
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ProxyUsername"
+                  data-i18n="Proxy Username"
+                  >Proxy Username</label
+                >
+                <input
+                  id="ProxyUsername"
+                  name="ProxyUsername"
+                  type="text"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="Optional username if your proxy requires authentication."
+                >
+                  Optional username if your proxy requires authentication.
+                </div>
+              </div>
+
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ProxyPassword"
+                  data-i18n="Proxy Password"
+                  >Proxy Password</label
+                >
+                <input
+                  id="ProxyPassword"
+                  name="ProxyPassword"
+                  type="password"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="Optional password if your proxy requires authentication."
+                >
+                  Optional password if your proxy requires authentication.
+                </div>
+              </div>
+
+              <div
+                class="fieldDescription"
+                data-i18n="This proxy configuration supports HTTP/HTTPS proxies only. If you need to use a SOCKS5 proxy (for example: socks5://127.0.0.1:9050), you must use a SOCKS5 to HTTP proxy converter such as Privoxy and configure the HTTP proxy address here."
+              >
+                This proxy configuration supports HTTP/HTTPS proxies only. If
+                you need to use a SOCKS5 proxy (for example:
+                socks5://127.0.0.1:9050), you must use a SOCKS5 to HTTP proxy
+                converter such as Privoxy and configure the HTTP proxy address
+                here.
+              </div>
+            </section>
+          </div>
+        </section>
+        <section
+          role="tabpanel"
+          id="tn-panel-telegram"
+          aria-labelledby="tn-tab-telegram"
+          hidden
+        >
+          <div class="tn-grid">
+            <section class="tn-section">
+              <h3 data-i18n="Bot &amp; destination">Bot & destination</h3>
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="BotToken"
+                  data-i18n="Bot token"
+                  >Bot token</label
+                >
+                <input
+                  id="BotToken"
+                  name="BotToken"
+                  type="text"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="Insert the telegram bot token here."
+                >
+                  Insert the telegram bot token here.
+                </div>
+              </div>
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ChatId"
+                  data-i18n="Chat ID"
+                  >Chat ID</label
+                >
+                <input id="ChatId" name="ChatId" type="text" is="emby-input" />
+                <div
+                  class="fieldDescription"
+                  data-i18n="Insert the telegram chat id here."
+                >
+                  Insert the telegram chat id here.
+                </div>
+              </div>
+              <div class="inputContainer">
+                <label
+                  class="inputLabel inputLabelUnfocused"
+                  for="ThreadId"
+                  data-i18n="Thread ID"
+                  >Thread ID</label
+                >
+                <input
+                  id="ThreadId"
+                  name="ThreadId"
+                  type="text"
+                  is="emby-input"
+                />
+                <div
+                  class="fieldDescription"
+                  data-i18n="Insert the thread id if you use a group using topics/threads. Otherwise let it blank."
+                >
+                  Insert the thread id if you use a group using topics/threads.
+                  Otherwise let it blank.
+                </div>
+              </div>
+            </section>
+            <section class="tn-section">
+              <h3 data-i18n="Send a test message">Send a test message</h3>
+              <p
+                data-i18n="Save these settings and send a test notification to the selected user’s destination."
+              >
+                Save these settings and send a test notification to the selected
+                user’s destination.
+              </p>
+              <div>
+                <button
+                  type="button"
+                  id="testButton"
+                  is="emby-button"
+                  class="raised button block emby-button"
+                >
+                  <span data-i18n="Test bot configuration"
+                    >Test bot configuration</span
+                  >
+                </button>
+              </div>
+              <p
+                class="tn-muted"
+                data-i18n="Testing saves the entire form, including changes in other sections."
+              >
+                Testing saves the entire form, including changes in other
+                sections.
+              </p>
+            </section>
+          </div>
+        </section>
+        <section
+          role="tabpanel"
+          id="tn-panel-notifications"
+          aria-labelledby="tn-tab-notifications"
+          hidden
+        >
+          <section class="tn-section">
+            <h3 data-i18n="Delivery preferences">Delivery preferences</h3>
+            <div class="checkboxContainer checkboxContainer-withDescription">
+              <label class="emby-checkbox-label">
+                <input
+                  id="EnableUser"
+                  name="EnableUserCheckBox"
+                  type="checkbox"
+                  is="emby-checkbox"
+                />
+                <span data-i18n="Enable notifications for this user"
+                  >Enable notifications for this user</span
+                >
+              </label>
+            </div>
+            <div class="checkboxContainer checkboxContainer-withDescription">
+              <label class="emby-checkbox-label">
+                <input
+                  id="SilentNotification"
+                  name="SilentNotificationCheckBox"
+                  type="checkbox"
+                  is="emby-checkbox"
+                />
+                <span data-i18n="Silent notifications for this user"
+                  >Silent notifications for this user</span
+                >
+              </label>
+            </div>
+            <div class="checkboxContainer checkboxContainer-withDescription">
+              <label class="emby-checkbox-label">
+                <input
+                  id="DoNotMentionOwnActivities"
+                  name="DoNotMentionOwnActivitiesCheckBox"
+                  type="checkbox"
+                  is="emby-checkbox"
+                />
+                <span data-i18n="Do not notify user's own activities"
+                  >Do not notify user's own activities</span
+                >
+              </label>
+            </div>
+            <div class="checkboxContainer checkboxContainer-withDescription">
+              <label class="emby-checkbox-label">
+                <input
+                  id="KeepSerieImage"
+                  name="KeepSerieImageCheckBox"
+                  type="checkbox"
+                  is="emby-checkbox"
+                />
+                <span
+                  data-i18n="Keep series image instead of episode image for episode notifications"
+                  >Keep series image instead of episode image for episode
+                  notifications</span
+                >
+              </label>
+            </div>
+          </section>
+          <h3 data-i18n="Notification events &amp; message templates">
+            Notification events & message templates
+          </h3>
+          <p
+            class="tn-description"
+            data-i18n="Choose events below. Expand Edit template to personalize the message; keep {placeholders} unchanged."
+          >
+            Choose events below. Expand Edit template to personalize the
+            message; keep {placeholders} unchanged.
+          </p>
+          <p>
+            <a
+              href="https://github.com/jiemo9527/jellyfin-plugin-TelegramNotifier/blob/main/docs/DefaultMessages.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="Message placeholder guide ↗"
+              >Message placeholder guide ↗</a
+            >
+          </p>
+          <div
+            data-name="notificationTypeContainer"
+            class="tn-notification-grid"
+          ></div>
+        </section>
+        <template id="template-notification-type">
+          <label class="checkboxContainer">
+            <input
+              is="emby-checkbox"
+              type="checkbox"
+              data-name="notificationTypeValue"
+            />
+            <span data-name="notificationTypeName"></span>
+          </label>
+          <div class="tn-template-tools">
+            <button
+              type="button"
+              class="edit-template-button raised"
+              is="emby-button"
+            >
+              <span data-i18n="Edit template">Edit template</span>
+            </button>
+            <button
+              type="button"
+              class="reset-template-button raised"
+              style="display: none"
+              is="emby-button"
+            >
+              <span data-i18n="Reset template">Reset template</span>
+            </button>
+            <textarea style="display: none" data-name="txtTemplate"></textarea>
+          </div>
+        </template>
+        <template id="template-notification-type-without-textarea">
+          <label class="checkboxContainer">
+            <input
+              is="emby-checkbox"
+              type="checkbox"
+              data-name="notificationTypeValue"
+            />
+            <span data-name="notificationTypeName"></span>
+          </label>
+        </template>
+        <template id="template-notification-subtype">
+          <label class="checkboxContainer">
+            <input
+              is="emby-checkbox"
+              type="checkbox"
+              data-name="notificationSubtypeValue"
+            />
+            <span data-name="notificationSubtypeName"></span>
+          </label>
+          <div class="tn-template-tools">
+            <button
+              type="button"
+              class="edit-template-button raised"
+              is="emby-button"
+            >
+              <span data-i18n="Edit template">Edit template</span>
+            </button>
+            <button
+              type="button"
+              class="reset-template-button raised"
+              style="display: none"
+              is="emby-button"
+            >
+              <span data-i18n="Reset template">Reset template</span>
+            </button>
+            <textarea style="display: none" data-name="txtTemplate"></textarea>
+          </div>
+        </template>
+        <footer class="tn-actions">
+          <span
+            class="tn-muted"
+            data-i18n="Save applies changes in every section to the selected user."
+            >Save applies changes in every section to the selected user.</span
+          ><button
+            id="saveButton"
+            is="emby-button"
+            type="submit"
+            class="raised emby-button"
+          >
+            <span data-i18n="Save settings">Save settings</span>
+          </button>
+        </footer>
+      </form>
     </div>
-</div>
+  </div>
 </div>
