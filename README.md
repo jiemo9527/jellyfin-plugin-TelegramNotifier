@@ -39,7 +39,7 @@ Repository Name: ```Telegram Notifier```
 
 Repository URL:
 ```
-https://raw.githubusercontent.com/RomainPierre7/jellyfin-plugin-TelegramNotifier/main/manifest.json
+https://raw.githubusercontent.com/jiemo9527/jellyfin-plugin-TelegramNotifier/main/manifest.json
 ```
 
 6. Go back to the **plugins** page
@@ -52,7 +52,7 @@ https://raw.githubusercontent.com/RomainPierre7/jellyfin-plugin-TelegramNotifier
 8. Click on the **Install** button
 9. Restart the Jellyfin server
 
-> **Note:** You can also install the plugin manually by downloading the latest release from the [releases page](https://github.com/RomainPierre7/jellyfin-plugin-TelegramNotifier/releases).
+> **Note:** You can also install the plugin manually by downloading the latest release from the [fork releases page](https://github.com/jiemo9527/jellyfin-plugin-TelegramNotifier/releases). The latest entry is built by this fork's GitHub Actions and downloaded from this fork's release; older versions keep their original upstream downloads for compatibility. The plugin ID is unchanged, so existing plugin configuration is preserved. Version 12.3.0.0 targets Jellyfin 10.11. If migrating from another repository, remove the old repository entry to avoid duplicate sources for the same plugin/version; an already installed 12.3.0.0 is not automatically upgraded to the same version again.
 
 ## Use the plugin
 
