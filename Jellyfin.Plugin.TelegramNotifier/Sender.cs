@@ -63,6 +63,9 @@ namespace Jellyfin.Plugin.TelegramNotifier
             }
         }
 
+        // Telegram limits are per bot and per chat; the key stays in memory and is never logged.
+        private static string GetCooldownKey(string botToken, string chatId) => botToken + "|" + chatId;
+
         public async Task<bool> SendMessage(string notificationType, string message, string botToken, string chatId, bool isSilentNotification, string threadId)
         {
             try
@@ -86,17 +89,21 @@ namespace Jellyfin.Plugin.TelegramNotifier
                     parameters.Add("message_thread_id", threadId);
                 }
 
-                var content = new FormUrlEncodedContent(parameters);
-
-                HttpResponseMessage response = await _httpClient.PostAsync(url, content).ConfigureAwait(false);
+                using HttpResponseMessage response = await TelegramRateLimiter.PostAsync(
+                    _httpClient,
+                    url,
+                    GetCooldownKey(botToken, chatId),
+                    () => new FormUrlEncodedContent(parameters),
+                    _logger,
+                    notificationType).ConfigureAwait(false);
                 response.EnsureSuccessStatusCode();
 
                 _logger.LogInformation("({NotificationType}): Message sent successfully.", notificationType);
                 return true;
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
-                _logger.LogError("({NotificationType}): Message could not be sent, please check your configuration (botToken: {BotToken}, chatId: {ChatId}, threadId: {ThreadId}), your template, your internet connection or the Telegram API.", notificationType, botToken, chatId, threadId);
+                _logger.LogError("({NotificationType}): Message could not be sent (HTTP {StatusCode}), please check your configuration (botToken: {BotToken}, chatId: {ChatId}, threadId: {ThreadId}), your template, your internet connection or the Telegram API.", notificationType, (int?)ex.StatusCode, botToken, chatId, threadId);
                 return false;
             }
         }
@@ -107,35 +114,49 @@ namespace Jellyfin.Plugin.TelegramNotifier
             {
                 string url = $"https://api.telegram.org/bot{botToken}/sendPhoto";
 
-                MultipartFormDataContent formData = new MultipartFormDataContent();
-
-                formData.Add(new StringContent(chatId), "chat_id");
-                formData.Add(new StringContent(message), "caption");
-                formData.Add(new StringContent(isSilentNotification ? "true" : "false"), "disable_notification");
-                formData.Add(new StringContent("HTML"), "parse_mode");
-
-                if (!string.IsNullOrEmpty(threadId))
+                _logger.LogInformation("Reaching for image: {Url}", imageUrl);
+                byte[] imageBytes;
+                using (HttpResponseMessage imageResponse = await _httpClient.GetAsync(imageUrl).ConfigureAwait(false))
                 {
-                    formData.Add(new StringContent(threadId), "message_thread_id");
+                    imageResponse.EnsureSuccessStatusCode();
+                    imageBytes = await imageResponse.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
                 }
 
-                _logger.LogInformation("Reaching for image: {Url}", imageUrl);
-                HttpResponseMessage imageResponse = await _httpClient.GetAsync(imageUrl).ConfigureAwait(false);
-                imageResponse.EnsureSuccessStatusCode();
-                byte[] imageBytes = await imageResponse.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                // Build fresh multipart content per attempt; HttpContent cannot be resent after a 429.
+                HttpContent CreatePhotoContent()
+                {
+                    var formData = new MultipartFormDataContent
+                    {
+                        { new StringContent(chatId), "chat_id" },
+                        { new StringContent(message), "caption" },
+                        { new StringContent(isSilentNotification ? "true" : "false"), "disable_notification" },
+                        { new StringContent("HTML"), "parse_mode" }
+                    };
 
-                ByteArrayContent imageContent = new ByteArrayContent(imageBytes);
-                formData.Add(imageContent, "photo", "image.png");
+                    if (!string.IsNullOrEmpty(threadId))
+                    {
+                        formData.Add(new StringContent(threadId), "message_thread_id");
+                    }
 
-                HttpResponseMessage response = await _httpClient.PostAsync(url, formData).ConfigureAwait(false);
+                    formData.Add(new ByteArrayContent(imageBytes), "photo", "image.png");
+                    return formData;
+                }
+
+                using HttpResponseMessage response = await TelegramRateLimiter.PostAsync(
+                    _httpClient,
+                    url,
+                    GetCooldownKey(botToken, chatId),
+                    CreatePhotoContent,
+                    _logger,
+                    notificationType).ConfigureAwait(false);
                 response.EnsureSuccessStatusCode();
 
                 _logger.LogInformation("({NotificationType}): Message sent successfully.", notificationType);
                 return true;
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
-                _logger.LogError("({NotificationType}): Message could not be sent, please check your configuration.", notificationType);
+                _logger.LogError("({NotificationType}): Message could not be sent (HTTP {StatusCode}), please check your configuration.", notificationType, (int?)ex.StatusCode);
                 return false;
             }
         }

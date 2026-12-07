@@ -201,7 +201,7 @@ namespace Jellyfin.Plugin.TelegramNotifier
                             imagePath = "http://" + serverUrl + "/Items/" + episode.Series.Id + "/Images/Primary";
                         }
 
-                        Task task = _sender.SendMessageWithPhoto(type.ToString(), message, imagePath, botToken, chatId, isSilentNotification, threadId);
+                        Task task = SendMessageWithPhotoOrFallback(type.ToString(), message, imagePath, botToken, chatId, isSilentNotification, threadId);
                         tasks.Add(task);
                     }
                 }
@@ -212,6 +212,26 @@ namespace Jellyfin.Plugin.TelegramNotifier
             }
 
             await Task.WhenAll(tasks).ConfigureAwait(false);
+        }
+
+        // Missing or not-yet-generated artwork must not drop the notification itself.
+        private async Task<bool> SendMessageWithPhotoOrFallback(
+            string notificationType,
+            string message,
+            string imagePath,
+            string botToken,
+            string chatId,
+            bool isSilentNotification,
+            string threadId)
+        {
+            bool sent = await _sender.SendMessageWithPhoto(notificationType, message, imagePath, botToken, chatId, isSilentNotification, threadId).ConfigureAwait(false);
+            if (sent)
+            {
+                return true;
+            }
+
+            _logger.LogInformation("({NotificationType}): Photo send failed, falling back to text message.", notificationType);
+            return await _sender.SendMessage(notificationType, message, botToken, chatId, isSilentNotification, threadId).ConfigureAwait(false);
         }
     }
 }
